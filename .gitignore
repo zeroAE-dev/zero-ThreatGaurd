@@ -1,0 +1,8 @@
+.env
+.env.*
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+*.log
+instance/

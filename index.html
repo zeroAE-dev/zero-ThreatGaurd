@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'ltr' if lang == 'en' else 'rtl' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zero ThreatGaurd</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='zero-icon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='reporting-help.js') }}" defer></script>
+{% if mode == 'screenshots' %}<script src="{{ url_for('static', filename='screenshot.js') }}" defer></script>{% endif %}
+</head>
+<body>
+<header class="shell header">
+  <a class="brand" href="{{ url_for('home', lang=lang) }}">
+    <span class="zero-badge" aria-hidden="true">
+      <img src="{{ url_for('static', filename='zero-logo.png') }}" width="64" height="64" alt="">
+      <span>zero</span>
+    </span>
+    <span class="brand-title"><bdi>zero ThreatGaurd</bdi><small>{{ t('Unofficial demo') }}</small></span>
+  </a>
+  <nav class="languages" aria-label="{{ 'Language' if lang == 'en' else 'اللغة' if lang == 'ar' else 'زبان' }}">
+    {% for code, label in languages.items() %}<a href="{{ url_for('scam_guide', lang=code) if mode == 'guide' else url_for('home', mode=mode, lang=code) }}" lang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+</header>
+<main class="shell">
+{% macro cloud_ai_option(required=false) %}
+<label class="consent"><input type="checkbox" name="use_cloud_ai" value="yes"{% if required %} required{% endif %}> <span>{{ t('Send this screenshot to Google Gemini (required to scan).' if required else 'Explain with Google Gemini. Sends the entered or extracted text to Google.') }}</span></label>
+{% endmacro %}
+{% macro report_options() %}
+<div class="report-options">
+  <h3>{{ t('Report suspected cybercrime in Abu Dhabi') }}</h3>
+  <div class="report-links">
+    <a href="tel:8002626">{{ t('Call Aman') }} <bdi>8002626</bdi></a>
+    <a href="sms:2828">{{ t('SMS Aman') }} <bdi>2828</bdi></a>
+    <a href="https://www.adpolice.gov.ae/en/ContactUs">{{ t('Official reporting options') }}</a>
+  </div>
+</div>
+{% endmacro %}
+{% set content = {
+  'files': ('Check a file', 'Choose a PDF or UTF-8 TXT file under 5 MB.', '▤'),
+  'text': ('Check a message', 'Paste an email or message to look for warning signs.', '≡'),
+  'website': ('Check a website address', 'Enter a link or domain. The app will inspect the address without opening it.', '◎'),
+  'screenshots': ('Check a screenshot', 'Choose a PNG, JPEG or WebP screenshot up to 8 MB.', '▧'),
+  'phone': ('Check a caller', 'Enter a UAE number or include the international calling code.', '☎')
+} %}
+<nav class="modes">
+  {% for item in modes %}
+  <a href="{{ url_for('home', mode=item, lang=lang) }}"{% if mode == item %} aria-current="page"{% endif %}><span aria-hidden="true">{{ content[item][2] }}</span>{{ t(item) }}</a>
+  {% endfor %}
+  <a href="{{ url_for('scam_guide', lang=lang) }}"{% if mode == 'guide' %} aria-current="page"{% endif %}><span aria-hidden="true">◇</span>{{ t('UAE scam guide') }}</a>
+</nav>
+{% if mode == 'guide' %}
+<section class="guide-intro">
+  <h1>{{ t('Common scams in the UAE') }}</h1>
+  <p>{{ t('Fictional examples of scam patterns and how to check them.') }}</p>
+</section>
+<div class="pattern-grid">
+  {% for pattern in patterns %}
+  {% set title, example, warning, advice = pattern[lang] %}
+  <article class="pattern">
+    <img src="{{ url_for('static', filename='guide/' ~ pattern.image ~ '.webp') }}" alt="" width="480" height="320" loading="lazy">
+    <div class="pattern-copy">
+      <h2>{{ title }}</h2>
+      <blockquote>{{ example }}</blockquote>
+      <details>
+        <summary>{{ t('See the warning signs') }}</summary>
+        <p>{{ warning }}</p>
+        <h3>{{ t('What to do next') }}</h3><p>{{ advice }}</p>
+        <a href="{{ pattern.source }}">{{ t('Official source') }}</a>
+      </details>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{{ report_options() }}
+{% else %}
+<div class="workspace">
+<section class="panel input">
+  <h1>{{ t(content[mode][0]) }}</h1>
+  <p>{{ t(content[mode][1]) }}</p>
+  {% if mode == 'files' %}
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('detect_scam', lang=lang) }}">
+    <label for="file">{{ t('Choose file') }}</label>
+    <input id="file" name="file" type="file" accept=".pdf,.txt" required>
+    {{ cloud_ai_option() }}
+    <button>{{ t('Check') }}</button>
+  </form>
+  {% elif mode == 'website' %}
+  <form method="post" action="{{ url_for('predict_url', lang=lang) }}">
+    <label for="url">{{ t('Website address') }}</label>
+    <input id="url" name="url" value="{{ input_url|default('') }}" dir="ltr" placeholder="example.com" maxlength="2048" required autocomplete="off" spellcheck="false">
+    <label class="consent"><input type="checkbox" name="use_cloud_ai" value="yes"> <span>{{ t('Explain with Gemini. Sends only the hostname and warning flags to Google.') }}</span></label>
+    <button>{{ t('Check') }}</button>
+  </form>
+  {% elif mode == 'phone' %}
+  <form method="post" action="{{ url_for('check_phone', lang=lang) }}">
+    <label for="phone">{{ t('Phone number') }}</label>
+    <input id="phone" name="phone" type="tel" dir="ltr" value="{{ input_phone|default('') }}" placeholder="+971" maxlength="48" required autocomplete="off">
+    <label for="call-notes">{{ t('What did the caller ask for? (optional)') }}</label>
+    <textarea id="call-notes" name="text" dir="auto" rows="4" maxlength="20000">{{ input_text|default('') }}</textarea>
+    {{ cloud_ai_option() }}
+    <button>{{ t('Check') }}</button>
+  </form>
+  {% elif mode == 'screenshots' %}
+  <form class="ocr" method="post" enctype="multipart/form-data" action="{{ url_for('scan_screenshot', lang=lang) }}" data-reading="{{ t('Analyzing screenshot with Google Gemini…') }}">
+    <label for="image">{{ t('Choose image') }}</label>
+    <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/webp" required>
+    <img id="screenshot-preview" class="screenshot-preview" alt="{{ t('Selected screenshot preview') }}" hidden>
+    <button type="button" class="secondary" id="remove-image" hidden>{{ t('Remove image') }}</button>
+    {{ cloud_ai_option(true) }}
+    <button type="submit" id="scan-image">{{ t('Scan screenshot') }}</button>
+    <p role="status" id="ocr-status"></p>
+  </form>
+  {% else %}
+  <form method="post" action="{{ url_for('analyze_text', lang=lang) }}">
+    <label for="text">{{ t('Message text') }}</label>
+    <textarea id="text" name="text" dir="auto" rows="7" maxlength="20000" required>{{ input_text|default('') }}</textarea>
+    {{ cloud_ai_option() }}
+    <button>{{ t('Check') }}</button>
+  </form>
+  {% endif %}
+</section>
+<section class="panel output" aria-labelledby="results">
+  <h2 id="results">{{ t('Results') }}</h2>
+  {% if message %}<p class="error" role="alert">{{ t(message) }}</p>
+  {% elif scanned or hostname %}
+    <div class="risk-banner {{ 'official' if official_match else risk }}">
+      {{ t('Official Abu Dhabi Police website' if official_match else 'Likely scam' if risk == 'high' else 'Use caution' if risk == 'caution' else 'Caller unverified' if caller else 'Website unverified' if hostname else 'No warning signs matched.') }}
+    </div>
+    {% if caller %}
+      <dl class="caller-facts">
+        <dt>{{ t('Phone number') }}</dt><dd dir="ltr">{{ caller.number }}</dd>
+        <dt>{{ t('Number format') }}</dt><dd>{{ t('Matches numbering plan' if caller.valid else 'Does not match the numbering plan') }}</dd>
+        {% if caller.country %}<dt>{{ t('Country or region') }}</dt><dd>{{ caller.country }}</dd>{% endif %}
+        <dt>{{ t('Line type') }}</dt><dd>{{ t(caller.line) }}</dd>
+        <dt>{{ t('Original carrier') }}</dt><dd>{{ caller.carrier or t('Unavailable') }}</dd>
+        <dt>{{ t('Police reports') }}</dt><dd>{{ t('No police database access') }}</dd>
+      </dl>
+      <p>{{ t('A matching format does not verify the owner or caller. Caller ID can be spoofed.') }}</p>
+      {% if caller.carrier %}<p>{{ t('The number may have moved to a different carrier.') }}</p>{% endif %}
+      {% if risk == 'high' %}<p>{{ t('The alert is based on what the caller asked you to do.') }}</p>{% endif %}
+    {% endif %}
+    {% if hostname %}<h3>{{ t('Actual hostname') }}</h3><p class="host" dir="ltr">{{ hostname }}</p>{% endif %}
+    <div class="next-step">
+      <h3>{{ t('What to do next') }}</h3>
+      {% if official_url %}
+      <p>{{ t('This address matches a recognized Abu Dhabi Police hostname. Use the official homepage below.') if official_match else t('This hostname is recognized, but the link has warning signs. Use the official homepage below.') }}</p>
+      <a href="{{ official_url }}">{{ t('Open the official Abu Dhabi Police homepage') }}</a>
+      {% else %}
+      <p>{{ t('Do not pay, open unexpected links or share codes. Verify through an official app or published number.' if risk != 'none' else 'Verify unexpected requests through the organization’s official channels.') }}</p>
+      {% endif %}
+    </div>
+    {% if caller or risk != 'none' %}{{ report_options() }}{% endif %}
+    {% set signals = file_signals if scanned else warnings %}
+    {% if not official_match %}<h3>{{ t('What we found') }}</h3>
+    {% if signals %}
+    <ul class="findings">{% for signal in signals %}<li><strong>{{ t(signal) }}</strong>{% if scanned and file_signals[signal] %}<blockquote dir="auto">{{ file_signals[signal] }}</blockquote>{% endif %}</li>{% endfor %}</ul>
+    {% elif caller %}<p>{{ t('No warning signs matched in the information provided. The caller remains unverified.') }}</p>
+    {% else %}<p>{{ t('No warning signs matched.') }}</p>
+    {% endif %}
+    {% endif %}
+    {% if cloud_summary or cloud_error %}
+      <h3>{{ t('Gemini explanation') }}</h3>
+      {% if cloud_summary %}<p class="ai-response" dir="auto">{{ cloud_summary }}</p>{% endif %}
+      {% if cloud_error %}<p>{{ t(cloud_error) }}</p>{% endif %}
+    {% endif %}
+    {% if hostname %}<p>{{ t('A format check cannot verify the page or its redirects.') }}</p>{% endif %}
+    {% if screenshot_excerpt %}
+      <details><summary>{{ t('What the model read') }}</summary><p class="ai-response" dir="auto">{{ screenshot_excerpt }}</p></details>
+    {% endif %}
+  {% else %}<p>{{ t('There is no result yet. Run a check to see warning signs here.') }}</p>{% endif %}
+</section>
+</div>
+{% endif %}
+<details class="panel reporting-help">
+  <summary>{{ t('Ask about reporting a scam') }}</summary>
+  <p>{{ t('Unofficial AI guide. This chat does not contact police or file a report.') }}</p>
+  <form id="reporting-help-form" method="post" action="{{ url_for('reporting_help', lang=lang) }}" data-wait="{{ t('Waiting for Gemini…') }}" data-error="{{ t('Cloud AI is unavailable. Try again later.') }}">
+    <label for="reporting-question">{{ t('Your question') }}</label>
+    <textarea id="reporting-question" name="question" dir="auto" rows="2" maxlength="500" required></textarea>
+    <label class="consent"><input type="checkbox" name="use_cloud_ai" value="yes" required> <span>{{ t('Send my question to Google Gemini. Do not include private details.') }}</span></label>
+    <button>{{ t('Ask Gemini') }}</button>
+  </form>
+  <p id="reporting-answer" class="ai-response" dir="auto" role="status"></p>
+  {{ report_options() }}
+</details>
+</main>
+<footer class="shell"><a href="https://www.instagram.com/IHLP" dir="ltr">by zero | Cybersecurity</a></footer>
+{% if show_scam_alert %}
+<dialog id="scam-alert" class="scam-alert" aria-labelledby="scam-alert-title" aria-describedby="scam-alert-detail">
+  <h2 id="scam-alert-title">{{ t('SCAM ALERT') }}</h2>
+  <p id="scam-alert-detail">{{ t('Multiple warning signs were found. Verify the request through an official channel before acting.') }}</p>
+  <form method="dialog"><button autofocus>{{ t('View results') }}</button></form>
+</dialog>
+<script>document.getElementById('scam-alert').showModal();</script>
+{% endif %}
+</body>
+</html>
