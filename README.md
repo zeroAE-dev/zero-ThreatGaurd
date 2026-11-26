@@ -38,4 +38,4 @@ Basic checks for messages, PDF or UTF-8 TXT files, addresses, and phone numbers 
 
 ## UAE Scam Guide
 
-The illustrated scenarios are fictional. Check source links in each card and use [Abu Dhabi Police’s official contact page](https://www.adpolice.gov.ae/en/ContactUs) for reporting options. The result layout was informed by [TruthScan](https://github.com/camyngo/TruthScan).
+The illustrated scenarios are fictional. Check source links in each card and use [Abu Dhabi Police’s official contact page](https://www.adpolice.gov.ae/en/ContactUs) for reporting options.
