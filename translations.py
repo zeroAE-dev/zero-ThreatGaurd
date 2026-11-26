@@ -1,6 +1,46 @@
 LANGUAGES = {"en": "English", "ar": "العربية", "ur": "اردو"}
 
 STRINGS = {
+  "Official website": {
+    "ar": "موقع رسمي",
+    "ur": "سرکاری ویب سائٹ"
+  },
+  "Not in the official-site directory": {
+    "ar": "غير مدرج في دليل المواقع الرسمية",
+    "ur": "سرکاری ویب سائٹس کی فہرست میں شامل نہیں"
+  },
+  "This address matches a known official hostname. Use the official homepage below.": {
+    "ar": "يطابق العنوان نطاقاً رسمياً معروفاً. استخدم رابط الصفحة الرسمية أدناه.",
+    "ur": "یہ پتہ ایک معروف سرکاری یا اصل ڈومین سے ملتا ہے۔ نیچے دیا گیا اصل صفحہ استعمال کریں۔"
+  },
+  "Open official homepage": {
+    "ar": "افتح الصفحة الرسمية",
+    "ur": "اصل ہوم پیج کھولیں"
+  },
+  "An official domain appears inside a different hostname.": {
+    "ar": "يظهر نطاق رسمي داخل اسم نطاق مختلف.",
+    "ur": "ایک اصل ڈومین کسی دوسرے ڈومین کے نام کے اندر دکھائی دے رہا ہے۔"
+  },
+  "Abu Dhabi Police": {
+    "ar": "شرطة أبوظبي",
+    "ur": "ابوظبی پولیس"
+  },
+  "Dubai Police": {
+    "ar": "شرطة دبي",
+    "ur": "دبئی پولیس"
+  },
+  "UAE Government Portal": {
+    "ar": "البوابة الرسمية لحكومة الإمارات",
+    "ur": "متحدہ عرب امارات کا سرکاری پورٹل"
+  },
+  "Google": {
+    "ar": "جوجل",
+    "ur": "گوگل"
+  },
+  "Central Bank of the UAE": {
+    "ar": "مصرف الإمارات المركزي",
+    "ur": "متحدہ عرب امارات کا مرکزی بینک"
+  },
   "Explain with Gemini. Sends only the hostname and warning flags to Google.": {
     "ar": "اطلب شرح Gemini. يُرسل اسم النطاق ومؤشرات التحذير فقط إلى Google.",
     "ur": "Gemini سے وضاحت لیں۔ صرف ڈومین اور خطرے کی نشانیاں Google کو بھیجی جاتی ہیں۔"

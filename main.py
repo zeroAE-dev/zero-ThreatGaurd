@@ -15,6 +15,7 @@ from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 from caller import inspect_caller
 from cloud_ai import CloudAIError, review as cloud_review
+from official_sites import DIRECTORY, resembles_official
 from scam_guide import PATTERNS
 from translations import LANGUAGES, STRINGS
 
@@ -33,8 +34,6 @@ SIGNALS = {
     "Remote access request": r"\b(?:install|download|open)\s+(?:the\s+)?(?:anydesk|teamviewer|a remote access app)\b|(?:نزّل|حمّل|ثبّت)\s+(?:برنامج\s+)?(?:التحكم عن بعد|anydesk)|(?:anydesk|ریموٹ ایکسس).{0,15}(?:انسٹال|ڈاؤن لوڈ)",
 }
 MODES = ("files", "text", "website", "screenshots", "phone")
-POLICE_OFFICIAL_URL = "https://www.adpolice.gov.ae/"
-POLICE_HOSTS = {"adpolice.ae", "www.adpolice.ae", "adpolice.gov.ae", "www.adpolice.gov.ae"}
 
 
 def current_language():
@@ -119,8 +118,8 @@ def inspect_url(value):
         warnings.append("A shortened link hides its destination.")
     if port is not None and port != (443 if parsed.scheme == "https" else 80):
         warnings.append("The link specifies a non-default port.")
-    if host not in POLICE_HOSTS and any(domain in host for domain in ("adpolice.ae", "adpolice.gov.ae")):
-        warnings.append("This hostname resembles an Abu Dhabi Police address. Use the official website instead.")
+    if resembles_official(host):
+        warnings.append("An official domain appears inside a different hostname.")
     return host, warnings
 
 
@@ -254,9 +253,9 @@ def predict_url():
         host, warnings = inspect_url(value)
     except ValueError as error:
         return page("website", 400, message=str(error), input_url=value[:2048])
-    official_url = POLICE_OFFICIAL_URL if host in POLICE_HOSTS else None
+    official_name, official_url = DIRECTORY.get(host, (None, None))
     return page("website", hostname=host, warnings=warnings, input_url=value,
-                official_url=official_url, official_match=bool(official_url and not warnings),
+                official_name=official_name, official_url=official_url, official_match=bool(official_url and not warnings),
                 **ai_result(host, warnings, purpose="website"))
 
 

@@ -125,7 +125,8 @@
   {% if message %}<p class="error" role="alert">{{ t(message) }}</p>
   {% elif scanned or hostname %}
     <div class="risk-banner {{ 'official' if official_match else risk }}">
-      {{ t('Official Abu Dhabi Police website' if official_match else 'Likely scam' if risk == 'high' else 'Use caution' if risk == 'caution' else 'Caller unverified' if caller else 'Website unverified' if hostname else 'No warning signs matched.') }}
+      {% if official_match %}{{ t('Official website') }} · <bdi>{{ t(official_name) }}</bdi>
+      {% else %}{{ t('Likely scam' if risk == 'high' else 'Use caution' if risk == 'caution' else 'Caller unverified' if caller else 'Not in the official-site directory' if hostname else 'No warning signs matched.') }}{% endif %}
     </div>
     {% if caller %}
       <dl class="caller-facts">
@@ -144,8 +145,8 @@
     <div class="next-step">
       <h3>{{ t('What to do next') }}</h3>
       {% if official_url %}
-      <p>{{ t('This address matches a recognized Abu Dhabi Police hostname. Use the official homepage below.') if official_match else t('This hostname is recognized, but the link has warning signs. Use the official homepage below.') }}</p>
-      <a href="{{ official_url }}">{{ t('Open the official Abu Dhabi Police homepage') }}</a>
+      <p>{{ t('This address matches a known official hostname. Use the official homepage below.') if official_match else t('This hostname is recognized, but the link has warning signs. Use the official homepage below.') }}</p>
+      <a href="{{ official_url }}">{{ t('Open official homepage') }}</a>
       {% else %}
       <p>{{ t('Do not pay, open unexpected links or share codes. Verify through an official app or published number.' if risk != 'none' else 'Verify unexpected requests through the organization’s official channels.') }}</p>
       {% endif %}

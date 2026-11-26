@@ -9,7 +9,7 @@ Scam messages often pressure people to pay, click a link, or share a verificatio
 ## How it works
 
 - **Text and files:** Finds phrases that suggest urgency, payment demands, or requests for sensitive information. Files support PDF and UTF-8 TXT.
-- **Websites:** Displays the actual hostname and detects misleading address formats. Known Abu Dhabi Police hosts are matched by exact name. The checker does not visit submitted links.
+- **Websites:** Displays the actual hostname and detects misleading address formats. The curated UAE and international directory uses exact hostname matches and links to the organization's reference homepage. A website outside the directory can still be legitimate. The checker does not visit submitted links.
 - **Screenshots:** With consent, Gemini reads the image and generates a short explanation. The app also applies its rules to Gemini’s transcription.
 - **Phone:** Checks numbering format, line type, and original carrier when available. Optional call notes can reveal scam warning signs. The app has no access to police records.
 - **UAE Scam Guide and reporting help:** Includes six illustrated examples, official Aman contact buttons, and an optional Gemini chatbot for reporting guidance.
